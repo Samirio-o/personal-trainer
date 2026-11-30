@@ -1,6 +1,9 @@
 import type { Training, TrainingInput } from '../types/training'
 import { API_URL } from './api'
 
+// Raw training from the API. The database is shared, so the activity can be missing.
+type ApiTraining = Omit<Training, 'activity'> & { activity: string | null }
+
 // The /gettrainings endpoint returns an array with customer details included.
 export async function getTrainings(): Promise<Training[]> {
     const response = await fetch(`${API_URL}/gettrainings`)
@@ -10,7 +13,12 @@ export async function getTrainings(): Promise<Training[]> {
         throw new Error(`Unable to load trainings (${response.status})`)
     }
 
-    return await response.json() as Training[]
+    const trainings = await response.json() as ApiTraining[]
+
+    return trainings.map(training => ({
+        ...training,
+        activity: training.activity?.trim() || 'Unknown activity',
+    }))
 }
 
 // Creates a training linked to the customer's API URL.

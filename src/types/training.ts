@@ -11,7 +11,7 @@ export type Training = {
     date: string,
     duration: number,
     activity: string,
-    customer: TrainingCustomer,
+    customer: TrainingCustomer | null,
 }
 
 // Data sent to the API when adding a training; customer is its API URL.

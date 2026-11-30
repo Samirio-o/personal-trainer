@@ -9,6 +9,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import { getTrainings } from '../services/trainingService'
+import { getCustomerName } from '../utils/getCustomerName'
 
 // Loads all trainings once and turns each one into a calendar event.
 type TrainingCalendarProps = {
@@ -28,7 +29,7 @@ function TrainingCalendar({ refreshKey }: TrainingCalendarProps) {
                 // The event title shows the activity and the customer's name.
                 const calendarEvents = trainings.map(training => ({
                     id: String(training.id),
-                    title: `${training.activity} — ${training.customer.firstname} ${training.customer.lastname}`,
+                    title: `${training.activity} — ${getCustomerName(training)}`,
                     start: training.date,
                 }))
                 setEvents(calendarEvents)

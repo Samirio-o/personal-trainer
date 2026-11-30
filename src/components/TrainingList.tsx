@@ -11,6 +11,7 @@ import dayjs from 'dayjs'
 import { DataGrid } from '@mui/x-data-grid'
 import type { GridColDef } from '@mui/x-data-grid'
 import ConfirmDialog from './ConfirmDialog'
+import { getCustomerName } from '../utils/getCustomerName'
 
 // Load the date-picker form only when the user opens it.
 const TrainingForm = lazy(() => import('./TrainingForm'))
@@ -56,14 +57,12 @@ function TrainingList({ onTrainingsChanged }: TrainingListProps) {
         void loadData()
     }, [loadData])
 
-    // Filters across activity and customer name. Optional chaining guards against
-    // "orphaned" trainings whose customer was deleted without removing the training.
+    // Filters by activity and customer name.
     const search = searchTerm.trim().toLocaleLowerCase()
     const filteredTrainings = trainings.filter(training =>
         [
             training.activity,
-            training.customer?.firstname ?? '',
-            training.customer?.lastname ?? '',
+            getCustomerName(training),
         ].some(value => value.toLocaleLowerCase().includes(search)),
     )
 
@@ -122,10 +121,7 @@ function TrainingList({ onTrainingsChanged }: TrainingListProps) {
             headerName: 'Customer',
             flex: 1,
             minWidth: 140,
-            valueGetter: (_value, row) =>
-                row.customer
-                    ? `${row.customer.firstname} ${row.customer.lastname}`
-                    : 'Unknown customer',
+            valueGetter: (_value, row) => getCustomerName(row),
         },
         {
             field: 'actions',
@@ -195,9 +191,7 @@ function TrainingList({ onTrainingsChanged }: TrainingListProps) {
                 open={trainingToDelete !== null}
                 title="Delete training"
                 message={trainingToDelete
-                    ? `Delete ${trainingToDelete.activity} for ${trainingToDelete.customer
-                        ? `${trainingToDelete.customer.firstname} ${trainingToDelete.customer.lastname}`
-                        : 'this customer'}?`
+                    ? `Delete ${trainingToDelete.activity} for ${getCustomerName(trainingToDelete)}?`
                     : ''}
                 onConfirm={() => void confirmDelete()}
                 onCancel={() => setTrainingToDelete(null)}
