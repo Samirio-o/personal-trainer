@@ -56,12 +56,14 @@ function TrainingList({ onTrainingsChanged }: TrainingListProps) {
         void loadData()
     }, [loadData])
 
+    // Filters across activity and customer name. Optional chaining guards against
+    // "orphaned" trainings whose customer was deleted without removing the training.
     const search = searchTerm.trim().toLocaleLowerCase()
     const filteredTrainings = trainings.filter(training =>
         [
             training.activity,
-            training.customer.firstname,
-            training.customer.lastname,
+            training.customer?.firstname ?? '',
+            training.customer?.lastname ?? '',
         ].some(value => value.toLocaleLowerCase().includes(search)),
     )
 
@@ -121,7 +123,9 @@ function TrainingList({ onTrainingsChanged }: TrainingListProps) {
             flex: 1,
             minWidth: 140,
             valueGetter: (_value, row) =>
-                `${row.customer.firstname} ${row.customer.lastname}`,
+                row.customer
+                    ? `${row.customer.firstname} ${row.customer.lastname}`
+                    : 'Unknown customer',
         },
         {
             field: 'actions',
@@ -191,7 +195,9 @@ function TrainingList({ onTrainingsChanged }: TrainingListProps) {
                 open={trainingToDelete !== null}
                 title="Delete training"
                 message={trainingToDelete
-                    ? `Delete ${trainingToDelete.activity} for ${trainingToDelete.customer.firstname} ${trainingToDelete.customer.lastname}?`
+                    ? `Delete ${trainingToDelete.activity} for ${trainingToDelete.customer
+                        ? `${trainingToDelete.customer.firstname} ${trainingToDelete.customer.lastname}`
+                        : 'this customer'}?`
                     : ''}
                 onConfirm={() => void confirmDelete()}
                 onCancel={() => setTrainingToDelete(null)}
