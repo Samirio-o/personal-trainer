@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import FullCalendar from '@fullcalendar/react'
-import type { EventInput } from '@fullcalendar/core'
+import type { EventInput, EventMountArg } from '@fullcalendar/core'
+import Box from '@mui/material/Box'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import Alert from '@mui/material/Alert'
@@ -41,6 +42,13 @@ function TrainingCalendar({ refreshKey }: TrainingCalendarProps) {
             .finally(() => setIsLoading(false))
     }, [refreshKey])
 
+    const handleEventDidMount = (info: EventMountArg) => {
+        const fullText = info.timeText
+            ? `${info.timeText} ${info.event.title}`
+            : info.event.title
+        info.el.setAttribute('title', fullText)
+    }
+
     return (
         <Paper component="section" elevation={2} sx={{ p: 3, mt: 4 }}>
             <Typography variant="h2" component="h2" gutterBottom>
@@ -51,24 +59,48 @@ function TrainingCalendar({ refreshKey }: TrainingCalendarProps) {
             {error && <Alert severity="error">{error}</Alert>}
 
             {!isLoading && !error && (
-                <FullCalendar
-                    plugins={[dayGridPlugin, timeGridPlugin]}
-                    initialView="dayGridMonth"
-                    headerToolbar={{
-                        left: 'prev,next today',
-                        center: 'title',
-                        right: 'dayGridMonth,timeGridWeek,timeGridDay',
+                <Box
+                    sx={{
+                        '& .fc-daygrid-day-frame': {
+                            overflowX: 'auto',
+                            overflowY: 'hidden',
+                        },
+                        '& .fc-daygrid-day-events': {
+                            minWidth: 'max-content',
+                        },
+                        '& .fc-daygrid-event-harness': {
+                            overflow: 'visible',
+                        },
+                        '& .fc-daygrid-event': {
+                            overflow: 'visible',
+                        },
+                        '& .fc-event-title': {
+                            whiteSpace: 'nowrap',
+                        },
                     }}
-                    buttonText={{
-                        today: 'Today',
-                        month: 'Month',
-                        week: 'Week',
-                        day: 'Day',
-                    }}
-                    events={events}
-                    height="auto"
-                />
+                >
+                    <FullCalendar
+                        plugins={[dayGridPlugin, timeGridPlugin]}
+                        initialView="dayGridMonth"
+                        headerToolbar={{
+                            left: 'prev,next today',
+                            center: 'title',
+                            right: 'dayGridMonth,timeGridWeek,timeGridDay',
+                        }}
+                        buttonText={{
+                            today: 'Today',
+                            month: 'Month',
+                            week: 'Week',
+                            day: 'Day',
+                        }}
+                        events={events}
+
+                        eventDidMount={handleEventDidMount}
+                        height="auto"
+                    />
+                </Box>
             )}
+
         </Paper>
     )
 }
