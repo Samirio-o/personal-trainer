@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Customer } from '../types/customer'
 import type { TrainingInput } from '../types/training'
+import { formatActivity } from '../utils/formatActivity'
 
 import type { Dayjs } from 'dayjs'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
@@ -35,9 +36,11 @@ function TrainingForm({ customers, onSave, onCancel }: TrainingFormProps) {
 
         try {
             // The API expects duration as a number and customer as a resource URL.
+            // The activity name is normalized here so it is stored consistently,
+            // e.g. "RUNNING outside" is saved as "Running outside".
             await onSave({
                 date: date.toISOString(),
-                activity,
+                activity: formatActivity(activity),
                 duration: Number(duration),
                 customer: customerUrl,
             })

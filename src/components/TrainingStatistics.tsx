@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { groupBy, sumBy } from 'lodash'
+import { formatActivity } from '../utils/formatActivity'
 import Alert from '@mui/material/Alert'
 import CircularProgress from '@mui/material/CircularProgress'
 import Paper from '@mui/material/Paper'
@@ -41,9 +42,9 @@ function TrainingStatistics({ refreshKey }: TrainingStatisticsProps) {
 
     // Groups sessions by activity and adds their durations in minutes.
     const minutesByActivity = Object.entries(
-        groupBy(trainings, training => training.activity),
-    ).map(([activity, sessions]) => ({
-        activity,
+        groupBy(trainings, training => training.activity.trim().toLowerCase()),
+    ).map(([, sessions]) => ({
+        activity: formatActivity(sessions[0].activity),
         minutes: sumBy(sessions, session => session.duration),
     }))
 
